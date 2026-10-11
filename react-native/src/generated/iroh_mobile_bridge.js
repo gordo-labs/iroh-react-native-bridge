@@ -30,13 +30,12 @@ __export(iroh_mobile_bridge_exports, {
   connect: () => connect,
   connectTarget: () => connectTarget,
   default: () => iroh_mobile_bridge_default,
-  dialDiagnostics: () => dialDiagnostics,
   echoRoundtrip: () => echoRoundtrip,
   isRunning: () => isRunning,
   isStreamOpen: () => isStreamOpen,
   nextMessage: () => nextMessage,
   nodeId: () => nodeId,
-  peerPath: () => peerPath,
+  nodeIdHex: () => nodeIdHex,
   send: () => send,
   start: () => start,
   startTcpForwarder: () => startTcpForwarder,
@@ -143,46 +142,6 @@ function connectTarget(targetKind, nodeId2, endpointTicket, directAddresses, rel
     FfiConverterString.lift.bind(FfiConverterString)
   ));
 }
-async function dialDiagnostics(relayUrl, timeoutMs, asyncOpts_) {
-  const __stack = uniffiIsDebug ? new Error().stack : void 0;
-  try {
-    return await (0, import_core.uniffiRustCallAsync)(
-      /*rustCaller:*/
-      uniffiCaller,
-      /*rustFutureFunc:*/
-      () => {
-        return iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_fn_func_dial_diagnostics(
-          FfiConverterOptionalString.lower(relayUrl, iroh_mobile_bridge_ffi_default().rustbuffer_alloc),
-          FfiConverterOptionalUInt32.lower(timeoutMs, iroh_mobile_bridge_ffi_default().rustbuffer_alloc)
-        );
-      },
-      /*pollFunc:*/
-      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_poll_rust_buffer,
-      /*cancelFunc:*/
-      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_cancel_rust_buffer,
-      /*completeFunc:*/
-      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_complete_rust_buffer,
-      /*freeFunc:*/
-      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_free_rust_buffer,
-      // Async returns always go through the JS-side converter: the
-      // FFI symbol returns the future handle (u64), and the user-level
-      // RustBuffer comes back via the shared `rust_future_complete_*`
-      // export. The bytes the runtime hands back must be deserialized
-      // here using the per-callable return-type converter.
-      /*liftFunc:*/
-      FfiConverterString.lift.bind(FfiConverterString),
-      /*liftString:*/
-      FfiConverterString.lift.bind(FfiConverterString),
-      /*asyncOpts:*/
-      asyncOpts_
-    );
-  } catch (__error) {
-    if (uniffiIsDebug && __error instanceof Error) {
-      __error.stack = __stack;
-    }
-    throw __error;
-  }
-}
 function echoRoundtrip(input) {
   return ((__rb) => {
     try {
@@ -267,7 +226,7 @@ function nodeId() {
     FfiConverterString.lift.bind(FfiConverterString)
   ));
 }
-function peerPath(nodeId2, alpn) {
+function nodeIdHex() {
   return ((__rb) => {
     try {
       return FfiConverterString.lift(__rb);
@@ -277,9 +236,7 @@ function peerPath(nodeId2, alpn) {
   })(uniffiCaller.rustCall(
     /*caller:*/
     (callStatus) => {
-      return iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_fn_func_peer_path(
-        FfiConverterString.lower(nodeId2, iroh_mobile_bridge_ffi_default().rustbuffer_alloc),
-        FfiConverterString.lower(alpn, iroh_mobile_bridge_ffi_default().rustbuffer_alloc),
+      return iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_fn_func_node_id_hex(
         callStatus
       );
     },
@@ -449,15 +406,17 @@ var FfiConverterTypeEndpointStartOptions = (() => {
     read(from) {
       return {
         alpns: FfiConverterOptionalSequenceString.read(from),
-        relayUrls: FfiConverterOptionalSequenceString.read(from)
+        relayUrls: FfiConverterOptionalSequenceString.read(from),
+        secretKey: FfiConverterOptionalString.read(from)
       };
     }
     write(value, into) {
       FfiConverterOptionalSequenceString.write(value.alpns, into);
       FfiConverterOptionalSequenceString.write(value.relayUrls, into);
+      FfiConverterOptionalString.write(value.secretKey, into);
     }
     allocationSize(value) {
-      return FfiConverterOptionalSequenceString.allocationSize(value.alpns) + FfiConverterOptionalSequenceString.allocationSize(value.relayUrls);
+      return FfiConverterOptionalSequenceString.allocationSize(value.alpns) + FfiConverterOptionalSequenceString.allocationSize(value.relayUrls) + FfiConverterOptionalString.allocationSize(value.secretKey);
     }
   }
   ;
@@ -985,9 +944,6 @@ function uniffiEnsureInitialized() {
   if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_connect_target() !== 43714) {
     throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_connect_target");
   }
-  if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_dial_diagnostics() !== 2936) {
-    throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_dial_diagnostics");
-  }
   if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_echo_roundtrip() !== 22986) {
     throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_echo_roundtrip");
   }
@@ -1003,8 +959,8 @@ function uniffiEnsureInitialized() {
   if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_node_id() !== 22079) {
     throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_node_id");
   }
-  if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_peer_path() !== 12832) {
-    throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_peer_path");
+  if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_node_id_hex() !== 48102) {
+    throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_node_id_hex");
   }
   if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_send() !== 17431) {
     throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_send");
@@ -1050,13 +1006,12 @@ var iroh_mobile_bridge_default = Object.freeze({
   close,
   connect,
   connectTarget,
-  dialDiagnostics,
   echoRoundtrip,
   isRunning,
   isStreamOpen,
   nextMessage,
   nodeId,
-  peerPath,
+  nodeIdHex,
   send,
   start,
   startTcpForwarder,
