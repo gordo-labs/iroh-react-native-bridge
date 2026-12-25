@@ -373,3 +373,14 @@ test('start passes a persistent secretKey and validates it', async () => {
   assert.deepEqual(startCalls, [['startWithOptions', { alpns: undefined, relayUrls: undefined, secretKey: 'ab'.repeat(32) }]]);
   assert.throws(() => bridge.start({ secretKey: 'abc' }), TypeError);
 });
+
+test('the generated JavaScript carries every function of the generated TypeScript', () => {
+  // The app loads the .js file. When only the .ts was regenerated, peerPath and dialDiagnostics silently vanished.
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  const read = (name) => readFileSync(join(__dirname, '../src/generated', name), 'utf8');
+  const names = [...read('iroh_mobile_bridge.ts').matchAll(/^export (?:async )?function (\w+)/gm)].map((match) => match[1]);
+  const js = read('iroh_mobile_bridge.js');
+  assert.ok(names.includes('peerPath') && names.includes('dialDiagnostics'));
+  assert.deepEqual(names.filter((name) => !js.includes(`  ${name}: () => ${name}`)), []);
+});
