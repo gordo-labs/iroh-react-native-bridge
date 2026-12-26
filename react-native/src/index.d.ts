@@ -176,4 +176,17 @@ export type IrohPeerPath = {
   relayUrl?: string | null;
   /** Number of open network paths on the session. */
   openPaths?: number;
+  /** Whether the selected IPv4 peer is in 100.64/10. Null for other transports. */
+  selectedSharedV4?: boolean | null;
+  /** Cumulative initiations across all peers since endpoint start. */
+  endpointHolepunchAttempts?: number;
+  /** Cached endpoint observations. No additional network probes are sent. */
+  network?: {
+    reportReady: boolean;
+    observedV4: boolean | null;
+    observedV6: boolean | null;
+    udpV4: boolean | null;
+    udpV6: boolean | null;
+    mappingVariesV4: boolean | null;
+  };
 };

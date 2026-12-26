@@ -672,17 +672,36 @@ fn dial_diagnostics_blocking(relay_url: Option<String>, timeout_ms: Option<u32>)
 /// Synchronous and non-blocking: it reads a snapshot from the QUIC connection and never dials.
 #[uniffi::export]
 fn peer_path(node_id: String, alpn: String) -> String {
-    let connection = with_state(|state| {
+    use iroh::Watcher;
+    let snapshot = with_state(|state| {
         let remote_id = parse_endpoint_id(&node_id)?;
         let key = session_key(&remote_id, &normalize_alpn(&alpn)?);
         Ok(state
             .sessions
             .get(&key)
-            .map(|session| session.connection.clone()))
+            .map(|session| (session.connection.clone(), state.endpoint.clone())))
     })
     .ok()
     .flatten();
-    connection_path_report(connection.as_ref()).to_string()
+    let Some((connection, endpoint)) = snapshot else {
+        return connection_path_report(None).to_string();
+    };
+    let mut report = connection_path_report(Some(&connection));
+    // Read the latest network report without probing, waiting or exporting addresses.
+    if let Some(endpoint) = endpoint {
+        let net = endpoint.net_report().get();
+        report["endpointHolepunchAttempts"] =
+            endpoint.metrics().socket.holepunch_attempts.get().into();
+        report["network"] = serde_json::json!({
+            "reportReady": net.is_some(),
+            "observedV4": net.as_ref().map(|n| n.global_v4.is_some()),
+            "observedV6": net.as_ref().map(|n| n.global_v6.is_some()),
+            "udpV4": net.as_ref().map(|n| n.udp_v4),
+            "udpV6": net.as_ref().map(|n| n.udp_v6),
+            "mappingVariesV4": net.as_ref().and_then(|n| n.mapping_varies_by_dest_ipv4),
+        });
+    }
+    report.to_string()
 }
 
 fn connection_path_report(connection: Option<&Connection>) -> serde_json::Value {
@@ -694,6 +713,7 @@ fn connection_path_report(connection: Option<&Connection>) -> serde_json::Value 
     };
     let (mut direct_open, mut relay_open) = (false, None::<String>);
     let (mut selected, mut selected_relay) = (None::<&str>, None::<String>);
+    let mut selected_shared_v4 = None;
     let mut open_paths = 0u32;
     for path in connection.paths().iter() {
         open_paths += 1;
@@ -715,6 +735,13 @@ fn connection_path_report(connection: Option<&Connection>) -> serde_json::Value 
             } else {
                 None
             };
+            if let TransportAddr::Ip(socket) = path.remote_addr() {
+                if let std::net::IpAddr::V4(ip) = socket.ip().to_canonical() {
+                    // Shared address space (100.64/10) can also be used by VPNs.
+                    selected_shared_v4 =
+                        Some(ip.octets()[0] == 100 && (64..128).contains(&ip.octets()[1]));
+                }
+            }
             selected_relay = relay;
         }
     }
@@ -729,6 +756,7 @@ fn connection_path_report(connection: Option<&Connection>) -> serde_json::Value 
         "selected": selected,
         "relayUrl": selected_relay.or(relay_open),
         "openPaths": open_paths,
+        "selectedSharedV4": selected_shared_v4,
     })
 }
 
@@ -1889,6 +1917,14 @@ mod tests {
             "a live session should report its path"
         );
         assert_eq!(report["selected"], "direct");
+        assert_eq!(report["selectedSharedV4"], false);
+        assert!(report["endpointHolepunchAttempts"].is_u64());
+        assert!(report["network"]["reportReady"].is_boolean());
+        assert!(report["network"]
+            .as_object()
+            .unwrap()
+            .values()
+            .all(|v| v.is_boolean() || v.is_null()));
         assert_eq!(report["relayUrl"], serde_json::Value::Null);
 
         close(stream).unwrap();
