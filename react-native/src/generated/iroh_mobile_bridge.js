@@ -25,6 +25,7 @@ __export(iroh_mobile_bridge_exports, {
   TcpForwarderInfo: () => TcpForwarderInfo,
   TcpForwarderOptions: () => TcpForwarderOptions,
   TcpForwarderStats: () => TcpForwarderStats,
+  acceptObservedAddress: () => acceptObservedAddress,
   bridgeVersion: () => bridgeVersion,
   close: () => close,
   connect: () => connect,
@@ -60,6 +61,47 @@ var uniffiIsDebug = (
   typeof process !== "object" || // @ts-ignore -- The process global might not be defined
   process?.env?.NODE_ENV !== "production" || false
 );
+async function acceptObservedAddress(nodeId2, alpn, address, asyncOpts_) {
+  const __stack = uniffiIsDebug ? new Error().stack : void 0;
+  try {
+    return await (0, import_core.uniffiRustCallAsync)(
+      /*rustCaller:*/
+      uniffiCaller,
+      /*rustFutureFunc:*/
+      () => {
+        return iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_fn_func_accept_observed_address(
+          FfiConverterString.lower(nodeId2, iroh_mobile_bridge_ffi_default().rustbuffer_alloc),
+          FfiConverterString.lower(alpn, iroh_mobile_bridge_ffi_default().rustbuffer_alloc),
+          FfiConverterString.lower(address, iroh_mobile_bridge_ffi_default().rustbuffer_alloc)
+        );
+      },
+      /*pollFunc:*/
+      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_poll_i8,
+      /*cancelFunc:*/
+      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_cancel_i8,
+      /*completeFunc:*/
+      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_complete_i8,
+      /*freeFunc:*/
+      iroh_mobile_bridge_ffi_default().ubrn_ffi_iroh_mobile_bridge_rust_future_free_i8,
+      // Async returns always go through the JS-side converter: the
+      // FFI symbol returns the future handle (u64), and the user-level
+      // RustBuffer comes back via the shared `rust_future_complete_*`
+      // export. The bytes the runtime hands back must be deserialized
+      // here using the per-callable return-type converter.
+      /*liftFunc:*/
+      import_core.FfiConverterBool.lift.bind(import_core.FfiConverterBool),
+      /*liftString:*/
+      FfiConverterString.lift.bind(FfiConverterString),
+      /*asyncOpts:*/
+      asyncOpts_
+    );
+  } catch (__error) {
+    if (uniffiIsDebug && __error instanceof Error) {
+      __error.stack = __stack;
+    }
+    throw __error;
+  }
+}
 function bridgeVersion() {
   return ((__rb) => {
     try {
@@ -994,6 +1036,9 @@ function uniffiEnsureInitialized() {
   if (bindingsContractVersion !== scaffoldingContractVersion) {
     throw new import_core.UniffiInternalError.ContractVersionMismatch(scaffoldingContractVersion, bindingsContractVersion);
   }
+  if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_accept_observed_address() !== 62509) {
+    throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_accept_observed_address");
+  }
   if (iroh_mobile_bridge_ffi_default().ubrn_uniffi_iroh_mobile_bridge_checksum_func_bridge_version() !== 53151) {
     throw new import_core.UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_bridge_version");
   }
@@ -1070,6 +1115,7 @@ var iroh_mobile_bridge_default = Object.freeze({
   TcpForwarderInfo,
   TcpForwarderOptions,
   TcpForwarderStats,
+  acceptObservedAddress,
   bridgeVersion,
   close,
   connect,

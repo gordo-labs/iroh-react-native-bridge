@@ -118,6 +118,8 @@ export type IrohBridge = {
    * reached from here; all fine = the relay cannot reach the peer.
    */
   dialDiagnostics(options?: { relayUrl?: string; timeoutMs?: number }): Promise<IrohDialDiagnostics>;
+  /** A trusted direct peer reported this endpoint's public UDP socket. Expires in 30s. */
+  acceptObservedAddress(options: { nodeId: string; alpn: string; address: string }): Promise<boolean>;
   /**
    * Network path of the cached session to `nodeId` for `alpn`. Snapshot only; never dials and never rejects.
    * `path`: `direct` (IP only), `relay` (relay only), `mixed` (both open), `none` (no live session).

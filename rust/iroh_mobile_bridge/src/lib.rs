@@ -73,6 +73,7 @@ pub enum IrohBridgeError {
 struct BridgeState {
     runtime: Runtime,
     endpoint: Option<Endpoint>,
+    external_lease: Arc<tokio::sync::Mutex<Option<SocketAddr>>>,
     node_id: Option<String>,
     alpns: Vec<Vec<u8>>,
     sessions: HashMap<String, ManagedSession>,
@@ -117,6 +118,7 @@ fn state() -> &'static Mutex<BridgeState> {
         Mutex::new(BridgeState {
             runtime,
             endpoint: None,
+            external_lease: Default::default(),
             node_id: None,
             alpns: Vec::new(),
             sessions: HashMap::new(),
@@ -662,6 +664,76 @@ fn dial_diagnostics_blocking(relay_url: Option<String>, timeout_ms: Option<u32>)
     })
 }
 
+// A trusted observer reached directly from this endpoint can report its NAT
+// mapping. Never infer the public port from the local socket or a TCP request.
+fn public_mapping(addr: SocketAddr) -> bool {
+    let std::net::IpAddr::V4(ip) = addr.ip() else {
+        return false;
+    };
+    let [a, b, c, _] = ip.octets();
+    addr.port() != 0
+        && a != 0
+        && a < 224
+        && !ip.is_private()
+        && !ip.is_loopback()
+        && !ip.is_link_local()
+        && !ip.is_documentation()
+        && !matches!(
+            (a, b, c),
+            (100, 64..=127, _) | (198, 18..=19, _) | (192, 0, 0) | (192, 88, 99)
+        )
+}
+
+/// Accept at most one short-lived external candidate per endpoint. The caller
+/// must authenticate and trust the observer and supply its live peer id.
+#[uniffi::export]
+async fn accept_observed_address(node_id: String, alpn: String, address: String) -> bool {
+    let Ok(addr) = address.parse::<SocketAddr>() else {
+        return false;
+    };
+    if !public_mapping(addr) {
+        return false;
+    }
+    let Ok((ep, lease, runtime)) = with_state(|s| {
+        let key = session_key(&parse_endpoint_id(&node_id)?, &normalize_alpn(&alpn)?);
+        let conn = &s
+            .sessions
+            .get(&key)
+            .ok_or(IrohBridgeError::NotConnected)?
+            .connection;
+        if conn.close_reason().is_some()
+            || !conn.paths().iter().any(|p| p.is_selected() && p.is_ip())
+        {
+            return Err(IrohBridgeError::NotConnected);
+        }
+        Ok((
+            s.endpoint.clone().ok_or(IrohBridgeError::NotConnected)?,
+            s.external_lease.clone(),
+            s.runtime.handle().clone(),
+        ))
+    }) else {
+        return false;
+    };
+    let (done, ready) = tokio::sync::oneshot::channel();
+    runtime.spawn(async move {
+        {
+            let mut active = lease.lock().await;
+            if active.is_some() {
+                let _ = done.send(*active == Some(addr));
+                return;
+            }
+            ep.add_external_addr(addr).await;
+            *active = Some(addr);
+        }
+        let _ = done.send(true);
+        tokio::time::sleep(Duration::from_secs(30)).await;
+        let mut active = lease.lock().await;
+        ep.remove_external_addr(&addr).await;
+        *active = None;
+    });
+    ready.await.unwrap_or(false)
+}
+
 /// Network path of the cached QUIC session to `node_id` for `alpn`, as a JSON string (never an error).
 ///
 /// `path` is what the session has open right now: `direct` (IP paths only), `relay` (relay paths only),
@@ -885,6 +957,7 @@ fn start_endpoint(
         })?;
         state.node_id = Some(endpoint.id().to_z32());
         state.alpns = endpoint_alpns;
+        state.external_lease = Default::default();
         state.endpoint = Some(endpoint);
         Ok(())
     })
@@ -1843,6 +1916,22 @@ mod tests {
     }
 
     #[test]
+    fn external_candidates_require_public_ipv4_and_port() {
+        for addr in [
+            "127.0.0.1:1234",
+            "100.64.1.1:456",
+            "10.1.2.3:123",
+            "192.0.2.1:80",
+            "8.8.8.8:0",
+            "[::1]:443",
+            "224.1.1.1:44",
+        ] {
+            assert!(!public_mapping(addr.parse().unwrap()));
+        }
+        assert!(public_mapping("8.8.8.8:12345".parse().unwrap()));
+    }
+
+    #[test]
     fn peer_path_reports_none_without_a_session() {
         let _guard = test_guard();
         stop();
@@ -1918,6 +2007,24 @@ mod tests {
         );
         assert_eq!(report["selected"], "direct");
         assert_eq!(report["selectedSharedV4"], false);
+        let observed = "8.8.8.8:54321";
+        assert!(runtime.block_on(accept_observed_address(
+            server.id().to_z32(),
+            ALPN.into(),
+            observed.into()
+        )));
+        assert!(!runtime.block_on(accept_observed_address(
+            server.id().to_z32(),
+            ALPN.into(),
+            "8.8.8.8:4321".into()
+        )));
+        assert!(!runtime.block_on(accept_observed_address(
+            server.id().to_z32(),
+            "wrong".into(),
+            observed.into()
+        )));
+        let ep = with_state(|s| Ok(s.endpoint.clone().unwrap())).unwrap();
+        assert!(ep.addr().ip_addrs().any(|a| a.to_string() == observed));
         assert!(report["endpointHolepunchAttempts"].is_u64());
         assert!(report["network"]["reportReady"].is_boolean());
         assert!(report["network"]

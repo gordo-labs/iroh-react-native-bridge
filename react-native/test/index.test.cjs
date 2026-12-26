@@ -384,3 +384,14 @@ test('the generated JavaScript carries every function of the generated TypeScrip
   assert.ok(names.includes('peerPath') && names.includes('dialDiagnostics'));
   assert.deepEqual(names.filter((name) => !js.includes(`  ${name}: () => ${name}`)), []);
 });
+
+test('observed UDP mapping is optional and bound to the peer and ALPN', async () => {
+  const { bridge, runtime } = loadBridgeRuntime();
+  const options = { nodeId: 'peer', alpn: 'app/1', address: '8.8.8.8:43210' };
+  assert.equal(await bridge.acceptObservedAddress(options), false);
+  runtime.acceptObservedAddress = async (...args) => {
+    assert.deepEqual(args, ['peer', 'app/1', '8.8.8.8:43210']);
+    return true;
+  };
+  assert.equal(await bridge.acceptObservedAddress(options), true);
+});

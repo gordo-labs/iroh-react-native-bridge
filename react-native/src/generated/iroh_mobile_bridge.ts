@@ -20,6 +20,41 @@ const uniffiIsDebug =
 // Public interface members begin here.
 
 /**
+ * Accept at most one short-lived external candidate per endpoint. The caller
+ * must authenticate and trust the observer and supply its live peer id.
+ */
+export async function acceptObservedAddress(nodeId: string, alpn: string, address: string, asyncOpts_?: { signal: AbortSignal }): Promise<boolean> {
+    const __stack = uniffiIsDebug ? new Error().stack : undefined;
+    try {
+        return await uniffiRustCallAsync(
+            /*rustCaller:*/ uniffiCaller,
+            /*rustFutureFunc:*/ () => {
+                return nativeModule().ubrn_uniffi_iroh_mobile_bridge_fn_func_accept_observed_address(FfiConverterString.lower(nodeId, nativeModule().rustbuffer_alloc),FfiConverterString.lower(alpn, nativeModule().rustbuffer_alloc),FfiConverterString.lower(address, nativeModule().rustbuffer_alloc)
+                );
+            },
+            /*pollFunc:*/ nativeModule().ubrn_ffi_iroh_mobile_bridge_rust_future_poll_i8,
+            /*cancelFunc:*/ nativeModule().ubrn_ffi_iroh_mobile_bridge_rust_future_cancel_i8,
+            /*completeFunc:*/ nativeModule().ubrn_ffi_iroh_mobile_bridge_rust_future_complete_i8,
+            /*freeFunc:*/ nativeModule().ubrn_ffi_iroh_mobile_bridge_rust_future_free_i8,
+            // Async returns always go through the JS-side converter: the
+            // FFI symbol returns the future handle (u64), and the user-level
+            // RustBuffer comes back via the shared `rust_future_complete_*`
+            // export. The bytes the runtime hands back must be deserialized
+            // here using the per-callable return-type converter.
+            /*liftFunc:*/ FfiConverterBool.lift.bind(FfiConverterBool),
+            /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+            /*asyncOpts:*/ asyncOpts_,
+
+        );
+    } catch (__error: any) {
+        if (uniffiIsDebug && __error instanceof Error) {
+            __error.stack = __stack;
+        }
+        throw __error;
+    }
+    }
+
+/**
  * Returns the version of this bridge module.
  */
 export function bridgeVersion(): string {
@@ -1212,6 +1247,9 @@ function uniffiEnsureInitialized() {
     const scaffoldingContractVersion = nativeModule().ubrn_ffi_iroh_mobile_bridge_uniffi_contract_version();
     if (bindingsContractVersion !== scaffoldingContractVersion) {
         throw new UniffiInternalError.ContractVersionMismatch(scaffoldingContractVersion, bindingsContractVersion);
+    }
+    if (nativeModule().ubrn_uniffi_iroh_mobile_bridge_checksum_func_accept_observed_address() !== 62509) {
+        throw new UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_accept_observed_address");
     }
     if (nativeModule().ubrn_uniffi_iroh_mobile_bridge_checksum_func_bridge_version() !== 53151) {
         throw new UniffiInternalError.ApiChecksumMismatch("uniffi_iroh_mobile_bridge_checksum_func_bridge_version");

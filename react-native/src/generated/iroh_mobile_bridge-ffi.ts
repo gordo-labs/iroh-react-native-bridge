@@ -67,6 +67,7 @@ interface NativeModuleInterface {
     ubrn_ffi_iroh_mobile_bridge_rust_future_cancel_void(handle: bigint): void;
     ubrn_ffi_iroh_mobile_bridge_rust_future_complete_void(handle: bigint, uniffi_out_err: UniffiRustCallStatus): void;
     ubrn_ffi_iroh_mobile_bridge_rust_future_free_void(handle: bigint): void;
+    ubrn_uniffi_iroh_mobile_bridge_fn_func_accept_observed_address(nodeId: Uint8Array, alpn: Uint8Array, address: Uint8Array): bigint;
     ubrn_uniffi_iroh_mobile_bridge_fn_func_bridge_version(uniffi_out_err: UniffiRustCallStatus): Uint8Array;
     ubrn_uniffi_iroh_mobile_bridge_fn_func_close(connectionId: Uint8Array, uniffi_out_err: UniffiRustCallStatus): void;
     ubrn_uniffi_iroh_mobile_bridge_fn_func_connect(nodeId: Uint8Array, alpn: Uint8Array, addressHint: Uint8Array, timeoutMs: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
@@ -87,6 +88,7 @@ interface NativeModuleInterface {
     ubrn_uniffi_iroh_mobile_bridge_fn_func_stop_tcp_forwarder(id: Uint8Array, uniffi_out_err: UniffiRustCallStatus): void;
     ubrn_uniffi_iroh_mobile_bridge_fn_func_tcp_forwarder_stats(id: Uint8Array, uniffi_out_err: UniffiRustCallStatus): Uint8Array;
     ubrn_ffi_iroh_mobile_bridge_uniffi_contract_version(): number;
+    ubrn_uniffi_iroh_mobile_bridge_checksum_func_accept_observed_address(): number;
     ubrn_uniffi_iroh_mobile_bridge_checksum_func_bridge_version(): number;
     ubrn_uniffi_iroh_mobile_bridge_checksum_func_close(): number;
     ubrn_uniffi_iroh_mobile_bridge_checksum_func_connect(): number;

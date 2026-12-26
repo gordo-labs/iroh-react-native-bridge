@@ -541,6 +541,14 @@ function getGeneratedIrohBridge() {
         return { unavailable: true, error: error instanceof Error ? error.message : String(error) };
       }
     },
+    async acceptObservedAddress({ nodeId, alpn, address }) {
+      if (typeof runtime.acceptObservedAddress !== 'function') return false;
+      try {
+        return await runtime.acceptObservedAddress(nodeId, alpn, address);
+      } catch {
+        return false;
+      }
+    },
     /**
      * Live network path of the cached session to a peer for an ALPN: `direct`, `relay`, `mixed` or `none`.
      * Reads the current QUIC snapshot only (never dials). Never rejects; `{ unavailable: true }` with an older runtime.
@@ -630,6 +638,7 @@ function getUnavailableIrohBridge(error) {
     async dialDiagnostics() {
       return { unavailable: true };
     },
+    async acceptObservedAddress() { return false; },
     peerPath() {
       return { unavailable: true };
     },
