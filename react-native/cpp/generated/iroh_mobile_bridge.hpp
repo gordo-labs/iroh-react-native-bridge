@@ -34,6 +34,7 @@ class NativeIrohMobileBridge : public jsi::HostObject {
     jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_node_id(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_send(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_start(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_start_with_options(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_stop(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_start_tcp_forwarder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_fn_func_stop_tcp_forwarder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -98,6 +99,7 @@ class NativeIrohMobileBridge : public jsi::HostObject {
     jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_node_id(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_send(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_start(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_start_with_options(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_stop(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_start_tcp_forwarder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_iroh_mobile_bridge_checksum_func_stop_tcp_forwarder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);

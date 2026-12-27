@@ -182,6 +182,10 @@ extern "C" {
         RustBuffer alpns,
         RustCallStatus *uniffi_out_err
     );
+    void uniffi_iroh_mobile_bridge_fn_func_start_with_options(
+        RustBuffer options,
+        RustCallStatus *uniffi_out_err
+    );
     void uniffi_iroh_mobile_bridge_fn_func_stop(RustCallStatus *uniffi_out_err
     );
     RustBuffer uniffi_iroh_mobile_bridge_fn_func_start_tcp_forwarder(
@@ -416,6 +420,8 @@ extern "C" {
     uint16_t uniffi_iroh_mobile_bridge_checksum_func_send(
     );
     uint16_t uniffi_iroh_mobile_bridge_checksum_func_start(
+    );
+    uint16_t uniffi_iroh_mobile_bridge_checksum_func_start_with_options(
     );
     uint16_t uniffi_iroh_mobile_bridge_checksum_func_stop(
     );
@@ -1981,6 +1987,14 @@ NativeIrohMobileBridge::NativeIrohMobileBridge(
             return this->cpp_uniffi_iroh_mobile_bridge_fn_func_start(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_iroh_mobile_bridge_fn_func_start_with_options"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_iroh_mobile_bridge_fn_func_start_with_options"),
+        1,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_iroh_mobile_bridge_fn_func_start_with_options(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_iroh_mobile_bridge_fn_func_stop"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_iroh_mobile_bridge_fn_func_stop"),
@@ -2493,6 +2507,14 @@ NativeIrohMobileBridge::NativeIrohMobileBridge(
             return this->cpp_uniffi_iroh_mobile_bridge_checksum_func_start(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_iroh_mobile_bridge_checksum_func_start_with_options"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_iroh_mobile_bridge_checksum_func_start_with_options"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_iroh_mobile_bridge_checksum_func_start_with_options(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_iroh_mobile_bridge_checksum_func_stop"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_iroh_mobile_bridge_checksum_func_stop"),
@@ -2780,6 +2802,16 @@ jsi::Value NativeIrohMobileBridge::cpp_uniffi_iroh_mobile_bridge_fn_func_send(js
 jsi::Value NativeIrohMobileBridge::cpp_uniffi_iroh_mobile_bridge_fn_func_start(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::iroh_mobile_bridge::Bridging<RustCallStatus>::rustSuccess(rt);
         uniffi_iroh_mobile_bridge_fn_func_start(uniffi::iroh_mobile_bridge::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[0]),
+            &status
+        );
+        uniffi::iroh_mobile_bridge::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+
+        return jsi::Value::undefined();
+}
+jsi::Value NativeIrohMobileBridge::cpp_uniffi_iroh_mobile_bridge_fn_func_start_with_options(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::iroh_mobile_bridge::Bridging<RustCallStatus>::rustSuccess(rt);
+        uniffi_iroh_mobile_bridge_fn_func_start_with_options(uniffi::iroh_mobile_bridge::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[0]),
             &status
         );
         uniffi::iroh_mobile_bridge::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
@@ -3277,6 +3309,13 @@ jsi::Value NativeIrohMobileBridge::cpp_uniffi_iroh_mobile_bridge_checksum_func_s
 }
 jsi::Value NativeIrohMobileBridge::cpp_uniffi_iroh_mobile_bridge_checksum_func_start(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_iroh_mobile_bridge_checksum_func_start(
+        );
+
+
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativeIrohMobileBridge::cpp_uniffi_iroh_mobile_bridge_checksum_func_start_with_options(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_iroh_mobile_bridge_checksum_func_start_with_options(
         );
 
 
