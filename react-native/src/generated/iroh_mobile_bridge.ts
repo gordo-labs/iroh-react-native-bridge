@@ -216,7 +216,8 @@ export function nextMessage(connectionId: string, timeoutMs: bigint): ArrayBuffe
     }
 
 /**
- * Returns the Iroh node id as z-base-32, matching @momics/iroh-http-node.
+ * Returns the Iroh node id as z-base-32. @momics/iroh-http-node writes the same
+ * key in RFC 4648 base32, so convert before comparing the two as text.
  */
 export function nodeId(): string {
     return ((__rb: Uint8Array) => {

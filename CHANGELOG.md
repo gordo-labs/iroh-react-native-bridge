@@ -3,6 +3,18 @@
 This project follows semantic versioning after 1.0. During 0.x, minor and patch
 versions may still include API or packaging changes.
 
+## Unreleased
+
+- Updated Iroh from 1.0 to 1.7 (`iroh`, `iroh-dns`, `iroh-relay`, `noq`) and refreshed the
+  lockfile. This brings in the `rustls` fixes for RUSTSEC-2026-0285 and
+  RUSTSEC-2026-0346 to RUSTSEC-2026-0349, better relay reconnection and
+  queue handling, and post-quantum key exchange by default. The JavaScript API is
+  unchanged. Needs Rust 1.91 or later and the native libraries rebuilt.
+- Behaviour change: dialing a peer that does not offer the requested ALPN was seen
+  to end in the dial timeout instead of an immediate handshake error.
+- Corrected the `nodeId()` documentation: `@momics/iroh-http-node` uses another
+  base32 alphabet for the same key.
+
 ## 0.3.0 (2026-10-11)
 
 Source release on `main`. npm still serves `0.2.0` until the `Publish npm package` workflow runs

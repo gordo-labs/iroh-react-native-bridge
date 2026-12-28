@@ -15,7 +15,7 @@ yet a stable general-purpose React Native Iroh SDK.
 | public registry | Published — [`@gordo-labs/react-native-iroh@0.2.0`](https://www.npmjs.com/package/@gordo-labs/react-native-iroh) (2026-08-06) |
 | React Native surface | TurboModule + JSI installed runtime (`react-native` >= 0.81) |
 | Rust crate | `rust/iroh_mobile_bridge` `0.2.0` |
-| Iroh crate | `iroh` 1.x |
+| Iroh crate | `iroh` 1.7 |
 | License | MIT |
 
 ## Supported Today

@@ -661,7 +661,8 @@ fn dial_diagnostics_blocking(relay_url: Option<String>, timeout_ms: Option<u32>)
     })
 }
 
-/// Returns the Iroh node id as z-base-32, matching @momics/iroh-http-node.
+/// Returns the Iroh node id as z-base-32. @momics/iroh-http-node writes the same
+/// key in RFC 4648 base32, so convert before comparing the two as text.
 #[uniffi::export]
 fn node_id() -> String {
     with_state(|state| Ok(state.node_id.clone().unwrap_or_default())).unwrap_or_default()
